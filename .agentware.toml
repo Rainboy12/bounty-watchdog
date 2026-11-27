@@ -1,0 +1,6 @@
+// .agentware.toml — track + one-line pitch.
+// Format confirmed at kickoff from the Hackathon Raptors Discord
+// (#ask-everything, admin souvlakee): "a small file with your track
+// and a one-line pitch. The repo layout in the brief is advice, not a rule."
+track = "T3"
+pitch = "Bounty Watchdog: a deterministic agent that watches public bug-bounty lists and triages genuinely new, free, submittable programs — no LLM, full audit trace, one-action kill switch."
