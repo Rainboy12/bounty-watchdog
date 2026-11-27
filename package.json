@@ -1,0 +1,19 @@
+{
+  "name": "bounty-watchdog",
+  "version": "0.1.0",
+  "description": "Scheduled agent that watches public bug-bounty program lists and triages genuinely new, free, submittable programs. Track T3 Research & Study, Agentware AI Agent Hackathon.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "sweep": "node src/cli.js sweep",
+    "watch": "node src/cli.js watch",
+    "kill": "node src/cli.js kill",
+    "monitor": "node src/cli.js monitor",
+    "trap": "node src/cli.js trap",
+    "demo": "node src/cli.js demo",
+    "test": "node --test tests/unit/"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
