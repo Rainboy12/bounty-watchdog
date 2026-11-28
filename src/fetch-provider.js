@@ -1,6 +1,6 @@
 // fetch-provider.js — Keenable fetch client + keyless fallback.
 // Keenable is a search/fetch API, NOT a model provider. There is no LLM
-// anywhere in this agent. The x402 pay-per-request paths are NEVER used.
+// anywhere in this agent. The pay-per-request paths are NEVER used.
 // Keyed: POST /v1/fetch with X-API-Key. Keyless: /public twins with
 // X-Keenable-Title. Never both.
 import { fetchWithRetry } from './http.js';

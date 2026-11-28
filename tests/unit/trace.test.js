@@ -7,8 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Trace, readTrace, replayTrace, newRunId } from '../../src/trace.js';
 
-test('newRunId is a WIB timestamp slug', () => {
-  assert.match(newRunId(new Date('2026-11-28T06:30:00Z')), /^2026-11-28-1330$/);
+test('newRunId is a WIB timestamp slug, millisecond precision', () => {
+  assert.match(newRunId(new Date('2026-11-28T06:30:00Z')), /^2026-11-28-133000000$/);
+});
+
+test('newRunId never repeats within a process', () => {
+  const a = newRunId();
+  const b = newRunId();
+  assert.notEqual(a, b);
 });
 
 test('events append as JSONL and replay rebuilds verdicts + ranking', () => {

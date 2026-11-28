@@ -1,7 +1,7 @@
 // config.js — hunter profile + provider config from env.
 // Fails fast (exit 2) on a bad profile. No secrets are ever logged.
 import { readFileSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,6 +48,12 @@ export function loadConfig(env = process.env) {
   if (pollInterval < 1) fail('HUNTER profile error: POLL_INTERVAL_MIN must be >= 1');
   const monitorPort = parseIntStrict(env.MONITOR_PORT ?? '8787', 'MONITOR_PORT');
   if (monitorPort < 1 || monitorPort > 65535) fail('HUNTER profile error: MONITOR_PORT must be 1-65535');
+  // Step delay between source polls (ms). Default 0: sweeps run at full
+  // speed. The demo sets it so the kill switch can land mid-poll, and
+  // tests use it to halt a run deterministically. It changes pacing only,
+  // never verdicts.
+  const stepDelayMs = parseIntStrict(env.SWEEP_STEP_DELAY_MS ?? '0', 'SWEEP_STEP_DELAY_MS');
+  if (stepDelayMs < 0) fail('HUNTER profile error: SWEEP_STEP_DELAY_MS must be >= 0');
 
   const apiKey = (env.KEENABLE_API_KEY ?? '').trim();
   if (apiKey && !apiKey.startsWith('keen_')) {
@@ -63,8 +69,11 @@ export function loadConfig(env = process.env) {
     },
     pollIntervalMin: pollInterval,
     monitorPort,
+    stepDelayMs,
     keenableApiKey: apiKey || null,
     root: ROOT,
-    dataDir: join(ROOT, 'data'),
+    // DATA_DIR override: the demo and the tests point the agent at a
+    // scratch directory so a run never touches the live seen-list.
+    dataDir: env.DATA_DIR ? resolve(env.DATA_DIR) : join(ROOT, 'data'),
   };
 }

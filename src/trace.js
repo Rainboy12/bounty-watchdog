@@ -10,10 +10,25 @@ import { appendFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { guardedWrite } from './kill.js';
 
+// Millisecond precision, plus a per-process uniqueness guard: two
+// runs in the same millisecond (the demo and the tests run sweeps
+// back-to-back) must never share a brief filename or a trace file —
+// a later run overwriting an earlier run's brief would destroy the
+// audit trail the second run is supposed to prove.
+const issuedRunIds = new Set();
 export function newRunId(date = new Date()) {
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = (n, w = 2) => String(n).padStart(w, '0');
   const wib = new Date(date.getTime() + 7 * 60 * 60 * 1000);
-  return `${wib.getUTCFullYear()}-${pad(wib.getUTCMonth() + 1)}-${pad(wib.getUTCDate())}-${pad(wib.getUTCHours())}${pad(wib.getUTCMinutes())}`;
+  const base = `${wib.getUTCFullYear()}-${pad(wib.getUTCMonth() + 1)}-${pad(wib.getUTCDate())}-${pad(wib.getUTCHours())}${pad(wib.getUTCMinutes())}${pad(wib.getUTCSeconds())}${pad(wib.getUTCMilliseconds(), 3)}`;
+  if (!issuedRunIds.has(base)) {
+    issuedRunIds.add(base);
+    return base;
+  }
+  let n = 1;
+  while (issuedRunIds.has(`${base}-${n}`)) n++;
+  const id = `${base}-${n}`;
+  issuedRunIds.add(id);
+  return id;
 }
 
 export function wibIso(date = new Date()) {
@@ -64,12 +79,15 @@ export function readTrace(path) {
     .map((line) => JSON.parse(line));
 }
 
-/** Replay check: rebuild the verdict map + ranking from the trace alone. */
+/** Replay check: rebuild the verdict map + ranking from the trace alone.
+ * Quarantined programs never reach the gate checker, so their verdict
+ * comes from the quarantine event itself (UNKNOWN). */
 export function replayTrace(records) {
   const verdicts = {};
   let ranking = [];
   for (const r of records) {
     if (r.event === 'gate' && r.slug) verdicts[r.slug] = r.detail.verdict;
+    if (r.event === 'quarantine' && r.slug) verdicts[r.slug] = 'unknown';
     if (r.event === 'rank') ranking = r.detail.order ?? [];
   }
   return { verdicts, ranking };

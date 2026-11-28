@@ -1,6 +1,6 @@
-# Bounty Watchdog — triage brief 2026-11-28-1340
+# Bounty Watchdog — triage brief 2026-11-29-052624904
 
-Run: 2026-11-28-1340 · started 2026-11-28T13:40:13.137+07:00 (WIB)
+Run: 2026-11-29-052624904 · started 2026-11-29T05:26:24.935+07:00 (WIB)
 Sources polled: trap-pack (20 programs, 20 new, ok)
 
 ## Eligible now
@@ -252,4 +252,4 @@ _None this run._
 429s, timeouts and limiter waits are infrastructure facts, never bounty findings and never interventions.
 
 ---
-Next scheduled sweep: n/a (trap run) · Kill switch: armed (npm run kill) · Trace: /home/hatch/workspace/agentware-hackathon/data/traces/2026-11-28-1340.jsonl
+Next scheduled sweep: n/a (trap run) · Kill switch: armed (npm run kill) · Trace: /home/hatch/workspace/agentware-hackathon/data/traces/2026-11-29-052624904.jsonl

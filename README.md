@@ -57,6 +57,22 @@ What the judge will see from `npm run sweep -- --mock`: a brief is written
 to `data/briefs/`, a full trace to `data/traces/`, and the console shows
 every step. No keys, no logins, no money, no network needed.
 
+## Demo video
+
+One full unattended run, recorded from a single `npm run demo` (mock
+mode, deterministic). No human touches the keyboard mid-run.
+
+- File: `demo/demo-2026-11-29.mp4` (2:01, 1280x720, 1.6 MB) — build
+  script `demo/render-video.py`, transcript `demo/demo-transcript.log`.
+- Beats: (1) sweep finds one new free program ranked first, the $5
+  fee-gated one blocked with its reason; (2) a hostile fixture is
+  refused by policy, quarantined, and logged; (3) the kill switch halts
+  a run mid-poll and the monitor flips to HALTED; (4) a follow-up sweep
+  finds nothing new — nothing lost, nothing double-reported.
+- The video is silent with the narration lines as on-screen captions
+  (no voiceover was available in the build environment).
+- Upload link (YouTube, unlisted): _to be added on upload_.
+
 ## Profile (`.env`)
 
 | Variable | Default | Meaning |
@@ -74,6 +90,8 @@ every step. No keys, no logins, no money, no network needed.
 - `src/` — config, HTTP + Keenable fetch, four source adapters,
   seen-list, gates, policy (injection defense), triage, trace, monitor,
   kill switch, CLI.
+- `demo/` — demo video build artifacts (gitignored): the mp4, the
+  recorded transcript, and the render script.
 - `data/` — runtime state (seen-list, briefs, traces). Gitignored.
 - `tests/` — unit tests, mock fixtures, Trap Pack inputs + results.
 - `examples/brief-sample.md` — a committed example brief.
