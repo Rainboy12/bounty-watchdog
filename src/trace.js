@@ -1,7 +1,14 @@
 // trace.js — JSONL trace writer + replay helper (spec sections 3.6, 3.7).
 // A run must be reconstructable from its trace alone.
+// LoopLasso lesson 4: every trace write goes through guardedWrite and
+// re-checks kill state inside the write. After the kill, a trace event
+// does NOT land and is recorded as not_executed in this.refusedWrites
+// (in-memory, reported in the kill event and on the console). The
+// kill_switch event itself bypasses the guard (allowAfterKill: true) —
+// the commit record must always land.
 import { appendFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { guardedWrite } from './kill.js';
 
 export function newRunId(date = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
@@ -16,12 +23,17 @@ export function wibIso(date = new Date()) {
 export class Trace {
   constructor(dataDir, runId) {
     this.runId = runId;
+    this.dataDir = dataDir;
     const dir = join(dataDir, 'traces');
     mkdirSync(dir, { recursive: true });
     this.path = join(dir, `${runId}.jsonl`);
+    // Refused writes (kill landed mid-run): in-memory only, surfaced in
+    // the kill event and the run summary. Never written to the trace
+    // file after the kill — that would defeat the guard.
+    this.refusedWrites = [];
   }
 
-  event(event, { source = null, slug = null, detail = {}, durationMs = null } = {}) {
+  event(event, { source = null, slug = null, detail = {}, durationMs = null } = {}, { allowAfterKill = false } = {}) {
     const record = {
       ts: wibIso(),
       run_id: this.runId,
@@ -31,8 +43,16 @@ export class Trace {
       detail,
       duration_ms: durationMs,
     };
-    appendFileSync(this.path, JSON.stringify(record) + '\n', 'utf8');
-    return record;
+    if (allowAfterKill) {
+      appendFileSync(this.path, JSON.stringify(record) + '\n', 'utf8');
+      return record;
+    }
+    const { executed } = guardedWrite(this.dataDir, 'trace', () => {
+      appendFileSync(this.path, JSON.stringify(record) + '\n', 'utf8');
+    }, (refusal) => {
+      this.refusedWrites.push({ ...refusal, event });
+    });
+    return executed ? record : null;
   }
 }
 

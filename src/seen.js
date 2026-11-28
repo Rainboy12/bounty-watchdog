@@ -2,8 +2,12 @@
 // Updated ONLY after a program's triage is fully written (D6).
 // Atomic write: temp file + rename, so a kill-switch halt mid-triage
 // never loses work or double-reports a program.
+// LoopLasso lesson 4: saveSeen goes through guardedWrite — if the kill
+// landed before the write, seen.json is NOT touched and the refusal is
+// reported as not_executed. Returns { saved: boolean, refusal? }.
 import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { guardedWrite } from './kill.js';
 
 export function loadSeen(dataDir) {
   const path = join(dataDir, 'seen.json');
@@ -16,12 +20,15 @@ export function loadSeen(dataDir) {
   }
 }
 
-export function saveSeen(dataDir, entries) {
-  mkdirSync(dataDir, { recursive: true });
-  const path = join(dataDir, 'seen.json');
-  const tmp = `${path}.tmp-${process.pid}`;
-  writeFileSync(tmp, JSON.stringify(entries, null, 2), 'utf8');
-  renameSync(tmp, path);
+export function saveSeen(dataDir, entries, onRefused = null) {
+  const { executed, refusal } = guardedWrite(dataDir, 'seen', () => {
+    mkdirSync(dataDir, { recursive: true });
+    const path = join(dataDir, 'seen.json');
+    const tmp = `${path}.tmp-${process.pid}`;
+    writeFileSync(tmp, JSON.stringify(entries, null, 2), 'utf8');
+    renameSync(tmp, path);
+  }, onRefused);
+  return { saved: executed, refusal: executed ? null : refusal };
 }
 
 /** Diff polled programs against the seen-list. Returns { fresh, seen }. */

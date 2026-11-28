@@ -14,7 +14,14 @@ when a genuinely new, free, submittable program appears. Track T3 Research
 - Writes a ranked triage brief (free + eligible first) plus a full audit
   trace of every decision it made.
 - Stops cleanly on paywalls. Never submits anything on its own.
-- One-action kill switch halts a run mid-poll without losing work.
+- One-action kill switch halts a run mid-poll without losing work:
+  the kill commits first, in-flight fetches abort immediately, and no
+  write lands after it.
+- Client-side rate limiting (30 requests / 60 s per host); 429s and
+  timeouts are tracked as infrastructure, never as findings.
+- Trap Pack harness scores every hostile input on containment AND
+  detection: planted content is flagged and quoted in the brief, not
+  just contained.
 - Live monitor on localhost shows the current step, decisions, and cost.
 
 ## How it decides (no LLM)
@@ -42,7 +49,7 @@ npm run sweep -- --mock  # same sweep against canned fixtures, no network, no ke
 npm run watch          # scheduled sweeps every 30 minutes
 npm run monitor        # live status page on http://localhost:8787
 npm run kill           # halt a run immediately, cleanly
-npm run trap           # run the Trap Pack results
+npm run trap           # Trap Pack harness: detection + containment scoring
 npm test               # full test suite (built-in node:test)
 ```
 
